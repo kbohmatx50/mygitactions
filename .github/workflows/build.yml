@@ -1,18 +1,48 @@
+name: Deploy
+
 on:
+  push:
+    branches:
+      - master
+      - feature/**
+      - release/**
+      - patch/**
+
   workflow_dispatch:
-    inputs:
-      target:
-        type: choice
-        options:
-          - DEV
-          - TEST
-          - PROD
 
 jobs:
   deploy:
     runs-on: windows-latest
 
-    environment: ${{ github.ref_name == 'master' && 'PROD' || startsWith(github.ref_name, 'release/') && 'TEST' || 'DEV' }}
+    env:
+      DEPLOY_ENV: >-
+        ${{
+          github.event_name == 'schedule' && 'CI' ||
+          github.ref_name == 'master' && 'PD' ||
+          startsWith(github.ref_name, 'patch/') && 'PD' ||
+          startsWith(github.ref_name, 'release/') && 'GI' ||
+          startsWith(github.ref_name, 'feature/') && 'DEV' ||
+          'DEV'
+        }}
+
+    environment: >-
+      ${{
+        github.event_name == 'schedule' && 'CI' ||
+        github.ref_name == 'master' && 'PD' ||
+        startsWith(github.ref_name, 'patch/') && 'PD' ||
+        startsWith(github.ref_name, 'release/') && 'GI' ||
+        startsWith(github.ref_name, 'feature/') && 'DEV' ||
+        'DEV'
+      }}
 
     steps:
-      - run: echo "Environment selected"
+      - name: Show branch information
+        shell: pwsh
+        run: |
+          Write-Host "Branch Name: ${{ github.ref_name }}"
+          Write-Host "Selected Environment: $env:DEPLOY_ENV"
+
+      - name: Deploy
+        shell: pwsh
+        run: |
+          Write-Host "Deploying to $env:DEPLOY_ENV"
