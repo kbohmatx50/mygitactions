@@ -3,18 +3,15 @@ name: Manual Build and Deploy
 on:
   workflow_dispatch:
     inputs:
-      environment:
-        description: 'Select deployment environment'
-        required: true
+      configuration:
         type: choice
-        options:
-          - development
-          - staging
-          - production
-
+        options: [Debug, Release]
+        default: Release
+      environment:
+        type: choice
+        options: [development, staging, production]
+        default: development
       deploy:
-        description: 'Deploy after building?'
-        required: true
         type: boolean
         default: false
 
