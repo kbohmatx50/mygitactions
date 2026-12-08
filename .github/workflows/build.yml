@@ -16,4 +16,4 @@ jobs:
         run: echo "Workflow started manually!"
 
       - name: Build
-        run: dotnet build
+        run: dotnet build HelloWorld/HelloWorld.csproj
