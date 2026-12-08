@@ -1,19 +1,36 @@
-
-name: Manual Build
+name: Manual Build and Deploy
 
 on:
   workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Select deployment environment'
+        required: true
+        type: choice
+        options:
+          - development
+          - staging
+          - production
+
+      deploy:
+        description: 'Deploy after building?'
+        required: true
+        type: boolean
+        default: false
 
 jobs:
   build:
     runs-on: windows-latest
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Display message
-        run: echo "Workflow started manually!"
+      - name: Display selected environment
+        run: |
+          echo "Environment: ${{ inputs.environment }}"
 
       - name: Build
-        run: dotnet build HelloWorld/HelloWorld.csproj
+        run: |
+          echo "Build Environment: ${{ inputs.environment }}"
+
+      - name: Deploy
+        if: ${{ inputs.deploy }}
+        run: echo "Deploying to ${{ inputs.environment }}"
