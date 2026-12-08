@@ -1,33 +1,18 @@
-name: Manual Build and Deploy
-
 on:
   workflow_dispatch:
     inputs:
-      configuration:
+      target:
         type: choice
-        options: [Debug, Release]
-        default: Release
-      environment:
-        type: choice
-        options: [development, staging, production]
-        default: development
-      deploy:
-        type: boolean
-        default: false
+        options:
+          - DEV
+          - TEST
+          - PROD
 
 jobs:
-  build:
+  deploy:
     runs-on: windows-latest
 
+    environment: ${{ github.ref_name == 'master' && 'PROD' || startsWith(github.ref_name, 'release/') && 'TEST' || 'DEV' }}
+
     steps:
-      - name: Display selected environment
-        run: |
-          echo "Environment: ${{ inputs.environment }}"
-
-      - name: Build
-        run: |
-          echo "Build Environment: ${{ inputs.environment }}"
-
-      - name: Deploy
-        if: ${{ inputs.deploy }}
-        run: echo "Deploying to ${{ inputs.environment }}"
+      - run: echo "Environment selected"
