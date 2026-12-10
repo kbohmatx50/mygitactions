@@ -1,33 +1,62 @@
-name: Manual Build and Deploy
+name: Deploy
 
 on:
+  push:
+    branches:
+      - master
+      - feature/**
+      - release/**
+      - patch/**
+  pull_request:
   workflow_dispatch:
-    inputs:
-      configuration:
-        type: choice
-        options: [Debug, Release]
-        default: Release
-      environment:
-        type: choice
-        options: [development, staging, production]
-        default: development
-      deploy:
-        type: boolean
-        default: false
 
 jobs:
-  build:
+  inspect-context:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Show GitHub context
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          REF_NAME: ${{ github.ref_name }}
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          printf 'Event: %s\nRef: %s\nRef name: %s\nHead: %s\nBase: %s\n' \
+            "$EVENT" "$REF" "$REF_NAME" "$HEAD_REF" "$BASE_REF"
+
+  deploy:
     runs-on: windows-latest
 
-    steps:
-      - name: Display selected environment
-        run: |
-          echo "Environment: ${{ inputs.environment }}"
+    env:
+      DEPLOY_ENV: >-
+        ${{
+          github.event_name == 'schedule' && 'CI' ||
+          github.ref_name == 'master' && 'PD' ||
+          startsWith(github.ref_name, 'patch/') && 'PD' ||
+          startsWith(github.ref_name, 'release/') && 'GI' ||
+          startsWith(github.ref_name, 'feature/') && 'DEV' ||
+          'DEV'
+        }}
 
-      - name: Build
+    environment: >-
+      ${{
+        github.event_name == 'schedule' && 'CI' ||
+        github.ref_name == 'master' && 'PD' ||
+        startsWith(github.ref_name, 'patch/') && 'PD' ||
+        startsWith(github.ref_name, 'release/') && 'GI' ||
+        startsWith(github.ref_name, 'feature/') && 'DEV' ||
+        'DEV'
+      }}
+
+    steps:
+      - name: Show branch information
+        shell: pwsh
         run: |
-          echo "Build Environment: ${{ inputs.environment }}"
+          Write-Host "Branch Name: ${{ github.ref_name }}"
+          Write-Host "Selected Environment: $env:DEPLOY_ENV"
 
       - name: Deploy
-        if: ${{ inputs.deploy }}
-        run: echo "Deploying to ${{ inputs.environment }}"
+        shell: pwsh
+        run: |
+          Write-Host "Deploying to $env:DEPLOY_ENV"

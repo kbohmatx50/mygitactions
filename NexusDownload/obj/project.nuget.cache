@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "dgSpecHash": "jq8/JrMkbNc=",
+  "success": true,
+  "projectFilePath": "C:\\Dev2\\mygitactions\\NexusDownload\\NexusDownload.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\HSBKS58\\.nuget\\packages\\aspose.words\\19.3.0\\aspose.words.19.3.0.nupkg.sha512",
+    "C:\\Users\\HSBKS58\\.nuget\\packages\\skiasharp\\1.68.0\\skiasharp.1.68.0.nupkg.sha512"
+  ],
+  "logs": []
+}
