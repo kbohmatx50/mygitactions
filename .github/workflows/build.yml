@@ -7,10 +7,23 @@ on:
       - feature/**
       - release/**
       - patch/**
-
   workflow_dispatch:
 
 jobs:
+  inspect-context:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Show GitHub context
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          REF_NAME: ${{ github.ref_name }}
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          printf 'Event: %s\nRef: %s\nRef name: %s\nHead: %s\nBase: %s\n' \
+            "$EVENT" "$REF" "$REF_NAME" "$HEAD_REF" "$BASE_REF"
+
   deploy:
     runs-on: windows-latest
 
