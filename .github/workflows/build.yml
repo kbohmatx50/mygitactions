@@ -22,38 +22,22 @@ jobs:
 
           printf 'Github reftype: %s\n' ${{ github.ref_type }}
 
-  deploy:
+  publish:
     runs-on: windows-latest
 
-    env:
-      DEPLOY_ENV: >-
-        ${{
-          github.event_name == 'schedule' && 'CI' ||
-          github.ref_name == 'master' && 'PD' ||
-          startsWith(github.ref_name, 'patch/') && 'PD' ||
-          startsWith(github.ref_name, 'release/') && 'GI' ||
-          startsWith(github.ref_name, 'feature/') && 'DEV' ||
-          'DEV'
-        }}
-
-    environment: >-
-      ${{
-        github.event_name == 'schedule' && 'CI' ||
-        github.ref_name == 'master' && 'PD' ||
-        startsWith(github.ref_name, 'patch/') && 'PD' ||
-        startsWith(github.ref_name, 'release/') && 'GI' ||
-        startsWith(github.ref_name, 'feature/') && 'DEV' ||
-        'DEV'
-      }}
-
     steps:
-      - name: Show branch information
-        shell: pwsh
-        run: |
-          Write-Host "Branch Name: ${{ github.ref_name }}"
-          Write-Host "Selected Environment: $env:DEPLOY_ENV"
+      - name: Publish main
+        if: github.ref == 'refs/heads/main'
+        run: echo "Publishing main"
 
-      - name: Deploy
-        shell: pwsh
-        run: |
-          Write-Host "Deploying to $env:DEPLOY_ENV"
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/heads/release/')
+        run: echo "Publishing release"
+
+      - name: Publish feature
+        if: startsWith(github.ref, 'refs/heads/feature/')
+        run: echo "Publishing feature"
+
+      - name: Publish patch
+        if: startsWith(github.ref, 'refs/heads/patch/')
+        run: echo "Publishing patch"
